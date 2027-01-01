@@ -1,0 +1,38 @@
+// The five styles. Lengths are px of the 480 x 270 frame, from the foot of the trunk, y up is negative.
+// bough: [share of the trunk, angle it should have (0 right, 90 up), length, pad half width, pad height, how far it is out of place (deg), behind the trunk]
+// trouble: src/hazards.js. Every stage from the second on brings one new thing and keeps some of the old.
+export const LEVELS = [
+  { id: 1, name: '직간', hanja: '곧은 줄기', time: 45, pot: 'celadon', foot: [240, 199], width: [8, 3], sprout: 6,
+    tip: '연두색 잎만 모두 자르면 됩니다',
+    trunk: [[0, 0], [1, -34], [-1, -70], [1, -106], [1, -124]], apex: [19, 16],
+    boughs: [[0.3, 10, 52, 27, 13, 0, false], [0.42, 170, 50, 25, 12, 0, true], [0.62, 12, 36, 21, 11, 0, true], [0.74, 168, 33, 19, 10, 0, false]] },
+  { id: 2, name: '모양목', hanja: '굽은 줄기', time: 55, pot: 'clay', foot: [234, 199], width: [9, 3], trouble: { magpie: { first: 7, every: 13.5 } }, sprout: 5,
+    tip: '어긋난 가지는 철사로 잡아 점선 자리까지 휘세요',
+    trunk: [[0, 0], [17, -24], [13, -50], [-9, -72], [-7, -98], [6, -114]], apex: [20, 15],
+    boughs: [[0.3, 6, 48, 26, 13, 24, false], [0.5, 172, 50, 26, 12, -20, false], [0.62, 14, 46, 22, 11, 0, true], [0.8, 164, 34, 18, 10, 0, true]] },
+  { id: 3, name: '사간', hanja: '기운 줄기', time: 78, pot: 'celadon', mid: 30, shift: 14, foot: [206, 199], width: [9, 3], trouble: { sparrow: { first: 8, every: 18, pecks: 6 } }, water: 5, sprout: 5.5,
+    tip: '참새가 쪼아 먹은 자리는 물을 줘야 다시 납니다',
+    trunk: [[0, 0], [16, -28], [34, -56], [50, -86], [60, -108]], apex: [20, 14],
+    boughs: [[0.34, 176, 54, 27, 12, -26, false], [0.46, 348, 46, 24, 12, 24, true], [0.68, 172, 48, 22, 11, -22, true], [0.8, 358, 36, 18, 10, 0, false]] },
+  { id: 4, name: '문인목', hanja: '여백의 나무', time: 48, pot: 'clay', foot: [238, 199], width: [5, 2], trouble: { gust: { first: 8, every: 12, n: 2 }, magpie: { first: 15, every: 24 } }, sprout: 3.5,
+    tip: '바람에 밀린 가지는 철사로 다시 잡으세요',
+    trunk: [[0, 0], [-13, -34], [-4, -66], [11, -94], [2, -122], [9, -140]], apex: [17, 11],
+    boughs: [[0.56, 350, 50, 20, 9, 28, false], [0.7, 176, 48, 18, 8, -24, true], [0.85, 4, 38, 15, 8, -20, true]] },
+  { id: 5, name: '현애', hanja: '벼랑의 나무', time: 100, pot: 'tall', mid: 54, foot: [192, 120], width: [9, 3], trouble: { worm: { first: 5, every: 10 }, sparrow: { first: 13, every: 19.5, pecks: 5 } }, water: 4, sprout: 6,
+    tip: '참새는 잎보다 송충이를 먼저 먹습니다',
+    trunk: [[0, 0], [8, -22], [32, -34], [60, -20], [80, 12], [92, 46], [102, 72]], apex: [20, 11],
+    boughs: [[0.2, 118, 40, 24, 12, -24, true], [0.4, 62, 30, 21, 11, 26, false], [0.58, 198, 30, 17, 9, 22, false], [0.62, 20, 34, 20, 10, 0, true], [0.84, 190, 32, 17, 9, -26, true]] },
+  { id: 6, name: '쌍간', hanja: '두 줄기', time: 60, pot: 'celadon', foot: [232, 199], width: [8, 3], trouble: { rain: [0.25, 0.6], worm: { first: 30, every: 11 }, magpie: { first: 12, every: 25.5 } }, sprout: 4,
+    tip: '비가 오면 새순이 쏟아집니다. 그치면 물이 찹니다',
+    trunk: [[0, 0], [-8, -36], [-4, -76], [-12, -112], [-8, -126]], apex: [18, 13], twin: [[5, 0], [20, -26], [31, -52], [36, -74]], twinWidth: [6, 2], twinApex: [17, 10],
+    boughs: [[0.42, 172, 46, 24, 12, -22, false], [0.8, 8, 34, 16, 9, 0, true], [0.72, 168, 32, 17, 9, 24, true], [0.5, 2, 46, 22, 11, 24, false, 1]] },
+  { id: 7, name: '취류', hanja: '바람맞은 나무', time: 62, pot: 'clay', mid: 46, shift: 16, foot: [186, 199], width: [9, 3], trouble: { gust: { first: 7, every: 10, n: 2 }, sparrow: { first: 12, every: 18, pecks: 7 } }, water: 5, sprout: 4,
+    tip: '돌풍은 참새도 쫓습니다. 바람 때를 노리세요',
+    trunk: [[0, 0], [14, -30], [40, -58], [72, -78], [98, -92]], apex: [20, 10],
+    boughs: [[0.25, 4, 62, 25, 11, 24, false], [0.5, 2, 58, 21, 10, -22, false], [0.55, 58, 38, 19, 10, 22, true], [0.34, 146, 34, 17, 9, 0, true]] },
+  { id: 8, name: '노송', hanja: '오래된 나무', time: 100, pot: 'celadon', foot: [234, 199], width: [13, 4], trouble: { magpie: { first: 9, every: 28.5 }, sparrow: { first: 14, every: 21, pecks: 7 }, worm: { first: 24, every: 19 }, gust: { first: 32, every: 24, n: 2 }, rain: [0.55, 0.78] }, water: 5, sprout: 4,
+    tip: '지금까지의 모든 것이 찾아옵니다. 차분하게!',
+    trunk: [[0, 0], [-12, -22], [6, -44], [12, -66], [-6, -88], [-3, -110], [6, -124]], apex: [22, 14],
+    boughs: [[0.2, 178, 46, 24, 11, -22, false], [0.3, 2, 56, 26, 12, 22, false], [0.5, 8, 46, 22, 11, 0, true], [0.6, 172, 50, 23, 11, 22, false], [0.82, 8, 38, 18, 9, -22, true], [0.8, 166, 34, 16, 9, 0, false]] },
+];
+export const PASS = [50, 75, 90];

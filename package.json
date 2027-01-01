@@ -1,0 +1,12 @@
+{
+  "name": "solgawi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "솔가위 — 해가 지기 전에 소나무 분재를 다듬는 픽셀아트 게임",
+  "type": "module",
+  "scripts": {
+    "build": "node source/build.mjs",
+    "font": "python3 source/tools/mkfont.py source node_modules/galmuri/dist"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "galmuri": "^2.40.3" }
+}

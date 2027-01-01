@@ -1,0 +1,22 @@
+# Decisions
+
+- **Deliverable:** toy — a pointer game against the clock: shape a pine bonsai to a goal; one HTML file.
+- **Budget:** the skill's own, 90 min.
+- **Frame:** 480×270, locked camera; smallest thing that reads is a pine tuft (9 px) and Hangul 11 px. Shown at whole scales.
+- **Opening view:** the tree in the moon window, goal scroll left, lantern right.
+- **Input:** words only: "a pixel game where one landscapes a pine bonsai to match a goal within time".
+- **Hero:** the pine, about 22 % of the frame by its outline, darker and greener than the pale sky behind it.
+- **Planes:** sky (z 1: sky bands, sun, three ridges, drifting cloud) lightest light; play: wall with a round window, table, pot, tree: darkest dark in the pine and the table front.
+- **Edges:** open and calm, plain plaster both sides; no dark corners.
+- **Shapes:** window disc r .38 H, ring, table strip .18 H, scroll, pot, trunk curve, 4–6 flat-footed needle pads, lantern.
+- **Forms:** ring round about its circle; trunk and boughs round along the curve; pads domes of tufts; pot a cylinder; table top a pitched plane.
+- **Materials:** plaster (grain), wood (boards), bark (plates 4 px), needles (fans 9 px), glaze (gloss), paper (weave). All keep to their ramps under light: day, lamp, dusk.
+- **Light:** the day is the clock: key from upper left, cream at the start, lower and orange at 70 %, gone at the end; fill turns blue; the paper lantern kindles at 62 % and warms table, pot and pine from the right.
+- **Motion:** sun sinks, clouds drift, pads sway 1 px in one wind, clippings fall and lie, shoots grow, boughs bend under the hand, birds cross.
+- **Calls:** clippings, drops, sparkles → createParticles; wind → createWind; lantern → by hand: addLight on a fuse of the game clock, createLamp kindles by nearness; pine → by hand: each tuft is a game piece that is cut, regrown and scored, growPlant bakes one picture; sky → by hand: bands that follow the game clock.
+- **Palette:** celadon-sage plaster, red-brown wood, pine green and young lime shoots, hanji cream; sky from morning blue over apricot and rose to indigo, because the hour is the timer. Lime is the accent: what is to be cut.
+- **Outline:** none on world art; the goal is a dotted cream line of the UI.
+- **Sound:** synth: snip, wire creak, water, chime, pentatonic plucks.
+- **Anchor:** none
+- **Regions to check:** pads (needles), trunk (bark), pot (glaze), table (wood), scroll (ink on paper), wall (plaster).
+- **Out of scope:** scrolling, sprite sheets, online ranking.
