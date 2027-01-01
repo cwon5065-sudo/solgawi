@@ -1,15 +1,13 @@
 // 솔가위 — shape a pine bonsai to its goal before the sun is down. Engine: pixelcore.
 import { createApp, setFrame, setStyle, bakeScene, Z, createWind, createLife, hexToLinear, materialId, makeStyle } from './engine/pixelcore.js';
 import { createParticles } from './engine/particles.js';
-import { createMarks } from './engine/marks.js';
-import { hovering } from './engine/marks/hovering.js';
 import './src/sfx.js';
 import { AIR } from './src/sfx.js';
 import { LEVELS, PASS } from './src/levels.js';
 import { C, LIT, env, lightAt } from './src/looks.js';
 import { createTree, rng } from './src/tree.js';
 import { paintRoom, paintGoal, paintLantern, paintPot, paintSky, startSky, LAMP, TABLE, WIN } from './src/room.js';
-import { createHazards } from './src/hazards.js';
+import { createHazards, S_AIR } from './src/hazards.js';
 import { drawHud, hitUi, drawTool } from './src/hud.js';
 
 const W = 480, H = 270;
@@ -142,14 +140,13 @@ const scene = (app) => {
       lightAt(0.5); app.renderer.setEnvironment(env); app.renderer.preloadPalette('sol'); app.setLayers(baked);
       wind = createWind({ x: 10, gust: 16, seed: 3 });
       ps = createParticles({ capacity: 500, seed: 4, types: {
-        drop: { burst: 8, angle: 90, spread: 50, speed: [30, 70], life: [0.3, 0.6], gravity: 260, size: [1.6, 1], alpha: [0.9, 0.5], colors: [0xb8d8d4, 0x98c6d2] },
-        spark: { burst: 8, angle: -90, spread: 200, speed: [14, 46], life: [0.5, 1.1], gravity: 20, drag: 2, size: [1.8, 1], alpha: [1, 0], colors: [0xfffbe0, 0xffe08a] },
-        puff: { burst: 5, angle: -90, spread: 200, speed: [16, 50], life: [0.25, 0.6], gravity: 60, drag: 3, size: [2, 1], alpha: [0.9, 0], colors: [C.PAPER[5], C.PAPER[3]] },
-        needle: { burst: 4, angle: -90, spread: 160, speed: [20, 60], life: [0.3, 0.6], gravity: 160, wind: 1, size: [1.4, 1], alpha: [1, 0.6], colors: [C.LIME[4], C.LIME[3]] } } });
+        drop: { blend: 'solid', burst: 8, angle: 90, spread: 50, speed: [30, 70], life: [0.3, 0.6], gravity: 260, size: [1.6, 1], alpha: [0.9, 0.5], colors: [0xb8d8d4, 0x98c6d2] },
+        spark: { blend: 'solid', burst: 8, angle: -90, spread: 200, speed: [14, 46], life: [0.5, 1.1], gravity: 20, drag: 2, size: [1.8, 1], alpha: [1, 0], colors: [0xfffbe0, 0xffe08a] },
+        puff: { blend: 'solid', burst: 5, angle: -90, spread: 200, speed: [16, 50], life: [0.25, 0.6], gravity: 60, drag: 3, size: [2, 1], alpha: [0.9, 0], colors: [C.PAPER[5], C.PAPER[3]] },
+        needle: { blend: 'solid', burst: 4, angle: -90, spread: 160, speed: [20, 60], life: [0.3, 0.6], gravity: 160, wind: 1, size: [1.4, 1], alpha: [1, 0.6], colors: [C.LIME[4], C.LIME[3]] } } });
       haz = createHazards({ G, say, note, rnd: () => rnd(), burst: (k, x, y, n) => ps.burst(ps.types[k], x, y, n), fall: (q) => fall(q), loop: (id) => (G.mute ? null : app.audio?.loop(id, { gain: 0.35 })) });
       G.haz = haz;
       life = createLife({ wind, particles: ps, emit: ps.types, view: [W, H], seed: 7 });
-      life.add(createMarks({ go: hovering({ places: [{ in: 'shaft', x: 150, w: 180, y0: 50, y1: 216, rate: 3, colors: [0xfffbe0, 0xffe08a] }] }) }));       // pollen in the window
       lanternStep = -1; toTitle();
       if (app.param('play', 0)) { begin(LEVELS[app.param('play', 1) - 1]); command('start'); }
     },
@@ -237,7 +234,9 @@ const scene = (app) => {
       lightAt(G.hour);
       r.batch.style(S_BIT);
       for (const l of litter) { const c = l.core ? C.PINE : C.LIME, k = l.core ? 4 : 3; r.batch.style({ mat: l.core ? MAT.pine : MAT.lime }); const f = l.rest ? 0 : Math.floor(G.t * 7 + l.a) & 1, x = Math.round(l.x), y = Math.round(l.y); if (f) { r.batch.rect(x, y - 2, 1, 5, c[k]); r.batch.rect(x + 1, y - 1, 1, 2, c[k + 1]); } else { r.batch.rect(x - 2, y, 5, 1, c[k]); r.batch.rect(x - 1, y - 1, 3, 1, c[k + 1]); } }
-      if (bird) { r.fx.style({ z: 0.9, lit: false }); for (let i = 0; i < bird.n; i++) { const x = Math.round(bird.x - bird.d * i * 9), y = Math.round(bird.y + (i % 2) * 5 + i * 2), up = Math.floor(G.t * 5 + i * 0.7) & 1; if (Math.hypot(x - WIN.x, y - WIN.y) > WIN.r - 5) continue; r.fx.rect(x - 1, y, 2, 1, 0x3a4278, 1); r.fx.rect(x - 3, y + (up ? -1 : 1), 2, 1, 0x3a4278, 1); r.fx.rect(x + 1, y + (up ? -1 : 1), 2, 1, 0x3a4278, 1); } }
+      if (bird) { r.batch.style(S_AIR); r.batch.style({ z: 0.9 }); for (let i = 0; i < bird.n; i++) { const x = Math.round(bird.x - bird.d * i * 9), y = Math.round(bird.y + (i % 2) * 5 + i * 2), up = Math.floor(G.t * 5 + i * 0.7) & 1; if (Math.hypot(x - WIN.x, y - WIN.y) > WIN.r - 5) continue; r.batch.rect(x - 1, y, 2, 1, 0x3a4278); r.batch.rect(x - 3, y + (up ? -1 : 1), 2, 1, 0x3a4278); r.batch.rect(x + 1, y + (up ? -1 : 1), 2, 1, 0x3a4278); } }
+      // pollen in the window
+      r.batch.style(S_AIR); for (let i = 0; i < 9; i++) { const k = (G.t * 0.05 + i * 0.37) % 1, x = WIN.x - 80 + ((i * 53 + G.t * 5) % 160), y = 205 - k * 150 + Math.sin(G.t + i * 2) * 4; if (Math.floor(G.t * 1.5 + i * 1.7) % 3) r.batch.rect(Math.round(x), Math.round(y), 1, 1, 0xfffbe0); }
       haz.draw(r);
       life.draw(r.batch, 0, r.camera); life.draw(r.batch, 1); ps.drawInto(r.batch, r.fx); life.drawFx(r.fx); life.lights(r);
       { const f = 1 + 0.03 * Math.round(Math.sin(G.t * 3.1) * 1.4); r.addLight({ x: LAMP.x, y: LAMP.y + 6, radius: 230, color: hexToLinear(0xffb878), intensity: (0.07 + 0.05 * Math.max(0, Math.min(1, (G.hour - 0.8) * 4))) * Math.max(0.002, lanternStep) * f, kind: 'point' }); }
@@ -255,11 +254,14 @@ view.style.touchAction = 'none'; view.style.cursor = 'none';
 // small windows: the picture is drawn at the next whole scale and brought to the window's size, so it always fills it
 const fit = () => {
   const d = devicePixelRatio || 1, f = Math.min(innerWidth * d / W, innerHeight * d / H), n = Math.ceil(f);
-  const s = f < 3.5 && f > 0 ? [W * n / d, H * n / d, f / n] : null;
+  const s = f < 8 && f > 0 && !Number.isInteger(f) ? [W * n / d, H * n / d, f / n] : null;
   Object.assign(view.style, s ? { position: 'absolute', width: `${s[0]}px`, height: `${s[1]}px`, left: `${(innerWidth - s[0]) / 2}px`, top: `${(innerHeight - s[1]) / 2}px`, transform: `scale(${s[2]})`, imageRendering: Number.isInteger(f) ? 'pixelated' : 'auto' }
     : { position: 'static', width: '100vw', height: '100vh', transform: 'none', imageRendering: 'pixelated' });
 };
 if (typeof innerWidth === 'number' && view.getBoundingClientRect && !new URLSearchParams(location.search).has('paused')) { fit(); addEventListener('resize', fit); }
-const app = await createApp({ canvas: view, width: W, height: H, seed: 7, scenes: { main: scene }, initial: 'main', audio: { manifest: {} } });
+// let the page paint its line of text before the graphics card is asked to get ready (a second or more on a first visit)
+if (typeof requestAnimationFrame === 'function' && !new URLSearchParams(location.search).has('paused')) await Promise.race([new Promise((go) => requestAnimationFrame(() => setTimeout(go, 30))), new Promise((go) => setTimeout(go, 300))]);
+const app = await createApp({ canvas: view, width: W, height: H, seed: 7, rendererOptions: { nopasses: 'gi,shafts' }, scenes: { main: scene }, initial: 'main', audio: { manifest: {} } });
 if (globalThis.__px) globalThis.__px.life = () => app.scene.life();
 app.start();
+document.getElementById('wait')?.remove();

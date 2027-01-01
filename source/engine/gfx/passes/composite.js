@@ -35,7 +35,7 @@
 
 import { AIR_LAST, AIR_STEPS, airPower, airStrength, airTones } from '../air.js';
 import { createProgram, createTarget, createTexture, hdrFormat, FULLSCREEN_VS } from '../gl.js';
-import { COMPOSITE_FS, LAMP_MAP_FS, MASK_MAX, MAX_POINTS, MAX_AREAS, PANE_CRISP, PANE_FULL, PANE_HALF, PANE_TAP, TUBE_TAPS } from '../shaders/composite.glsl.js';
+import { COMPOSITE_SLIM_FS, LAMP_MAP_FS, MASK_MAX, MAX_POINTS, MAX_AREAS, PANE_CRISP, PANE_FULL, PANE_HALF, PANE_TAP, TUBE_TAPS } from '../shaders/composite.glsl.js';
 import { hdrFlags } from '../shaders/common.glsl.js';
 import { MAX_CLS } from './gbuffer.js';
 import { MAT_MAX, materialBytes, materialVersion } from '../material.js';
@@ -275,7 +275,7 @@ export function createCompositePass(gl, caps, size) {
   const target = createTarget(gl, { width: W, height: H, attachments: [fmt] });
   /** second HDR target for debug views, so the frame's hdr stays intact for capture() */
   const scratch = createTarget(gl, { width: W, height: H, attachments: [fmt] });
-  const prog = createProgram(gl, FULLSCREEN_VS, hdrFlags(COMPOSITE_FS, caps), 'composite');
+  const prog = createProgram(gl, FULLSCREEN_VS, hdrFlags(COMPOSITE_SLIM_FS, caps), 'composite');
   const L = prog.loc;
   gl.useProgram(prog.program);
   gl.uniform1i(L.u_albedo, 0);

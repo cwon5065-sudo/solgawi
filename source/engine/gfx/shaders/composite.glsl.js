@@ -1340,6 +1340,52 @@ void main() {
 `;
 
 /**
+ * SOLGAWI: the same picture for a page that uses little of the above. The full main() makes Direct3D (Chrome and Edge on Windows)
+ * translate for half a minute on the first visit, with the tab frozen. Kept: fill, key with its shadow, baked occlusion, plain lamps
+ * without shadows, gloss, materials that keep to their ramp, unlit px, emission, the clamp. Gone: everything behind the play plane but
+ * a painted sky, bounce, areas, shafts, rim, fog, beams, spots, tubes, panes.
+ */
+export const COMPOSITE_SLIM_FS = COMPOSITE_FS.slice(0, COMPOSITE_FS.indexOf('void main() {')) + /* glsl */`
+void main() {
+  ivec2 px = ivec2(gl_FragCoord.xy);
+  vec4 alb = texelFetch(u_albedo, px, 0), aux = texelFetch(u_aux, px, 0);
+  float zb = floor(aux.r * 255.0 + 0.5);
+  if (zb < 0.5) { o = vec4(0.0); return; }
+  vec3 albedo = srgbToLinear(alb.rgb);
+  vec2 mb = texelFetch(u_mat, px, 0).rg;
+  int mid = int(mb.r * 255.0 + 0.5);
+  vec4 mrow = texelFetch(u_matTab, ivec2(mid, 0), 0), m2 = texelFetch(u_matTab, ivec2(mid, 1), 0);
+  bool unlit = mid > 0 && m2.r > 0.5;
+  int held = mid > 0 && !unlit && m2.r > 0.2 ? mid : 0;
+  float receive = mid > 0 ? mrow.x * ${MAT_RECEIVE_SCALE.toFixed(7)} : 1.0, ao = mb.g > 0.998 ? 0.0 : mb.g;
+  if (unlit || zb > 254.5) { o = vec4(unlitTone(alb.rgb), flagOut(2.0)); return; }
+  vec2 n = mb.g > 0.998 ? vec2(0.0) : (aux.ba * 255.0 - 128.0) / 127.0;
+  float nl = min(dot(n, n), 1.0), up = sqrt(1.0 - nl);
+  vec3 L = u_ambNear * max(1.0 - u_far2.z * n.y, 0.0) * (1.0 - ao * u_matK.y), fill = L;
+  float face = mix(1.0, up, 1.0 - u_sun.w) * u_sun.w;
+  vec3 key = u_sunColor * (texelFetch(u_sunTex, ivec2(gl_FragCoord.xy * u_invBuf * vec2(textureSize(u_sunTex, 0))), 0).r * (1.0 - ao * u_matK.z));
+  L += key * clamp(face + u_sun.z * dot(n, u_sun.xy), 0.0, 2.0);
+  vec3 lamp = vec3(0.0), spec = key * glossLevel(n, vec3(u_sun.xy, 1.0));
+  for (int i = 0; i < 2; i++) if (i < u_ptCount) {
+    vec2 d = u_ptPos[i].xy - gl_FragCoord.xy;
+    float far = length(d);
+    if (far < u_ptPos[i].w) {
+      float u = exp(-far / abs(u_ptPos[i].z)) * clamp(1.0 + u_ptN.x * dot(n, d) / max(far, 1.0), 0.4, 1.6);
+      lamp += u_ptCol[i].rgb * pointValue(u);
+    }
+  }
+  L = fill + (L - fill) * receive; lamp *= receive * (1.0 - ao * u_matK.z);
+  vec3 lit = albedo * (L + lamp);
+  float m = max(max(lit.r, lit.g), lit.b), which = 0.0;
+  if (m > u_far.y) lit *= u_far.y / m;
+  if (held > 0) lit = onRamp(albedo, L + lamp, held, which);
+  lit += albedo * (aux.g * 4.0 * u_light.y);
+  lit += spec * mrow.y * 0.5;
+  o = vec4(lit, flagOut((max(max(lamp.r, lamp.g), lamp.b) > 0.02 ? 1.0 : 0.0) + (held > 0 ? 4.0 + 2.0 * which : 0.0)));
+}
+`;
+
+/**
  * One lamp of env.lamps on the background layer it stands on → its band of the map u_lampTex (composite.js bakes it, one
  * draw per lamp, added up). u_aux and u_scene hold that layer alone (albedo.a = its occluders); u_at: xy = where the
  * band's first px lies in the target, zw = the layer px it stands for: dither and wobble are fixed to the layer.

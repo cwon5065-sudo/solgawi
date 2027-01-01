@@ -1037,7 +1037,7 @@ export class FxBatch {
     this._gl = gl; this._bufW = size.width; this._bufH = size.height;
     // (after a context restore these belong to the lost context: made again on first use)
     this._sceneCopy = null; this._heldProg = null; this._tag = null; this._tagFbo = null; this._tagOf = null; this.tagged = 0;
-    this._prog = this._build(gl, false);
+    // SOLGAWI: built when the first mark is drawn (Direct3D takes 15 s over it); this page draws none
     this._dummy = createTexture(gl, { width: 1, height: 1, data: new Uint8Array(4) });
     this._vao = gl.createVertexArray();
     this._vbo = gl.createBuffer();
@@ -1072,7 +1072,7 @@ export class FxBatch {
   }
 
   /** Compile the second program now (r.registerRamps calls it), so the first frame with a held mark has no hitch. */
-  prepare() { if (this._gl && !this._heldProg) this._heldProg = this._build(this._gl, true); }
+  prepare() { /* SOLGAWI: see above */ }
 
   /** The ramp tag the last flush() wrote (RG8, the size of its target; fx.glsl.js says what is in it), null when it wrote none. */
   get tagTex() { return this.tagged !== 0 || this._covered ? this._tag : null; }
@@ -1115,7 +1115,8 @@ export class FxBatch {
   flush(target, t, E) {
     const gl = this._gl, n = this.count, held = this._held || this.cover;
     this.lastCount = n; this.tagged = 0; this._covered = false;
-    if (!gl || !this._prog || n === 0) return 0;
+    if (!gl || n === 0) return 0;
+    if (!this._prog) this._prog = this._build(gl, false);
     if (held) this.prepare();
     const prog = held ? this._heldProg : this._prog;
     const scene = this._readsScene ? this._copyScene(gl, target) : null;

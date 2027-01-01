@@ -15,6 +15,8 @@ const SPARROW = [CROW, { colors: { coat: [0x2a1a18, 0x4c3430, 0x7a4c34, 0xa86c44
 export const BIRD_COLORS = INKY;
 /** in the last seconds nobody new comes: there would be no time to answer */
 const LAST = 8;
+/** what hangs in the air: its own tone, whatever the light */
+export const S_AIR = makeStyle({ z: 0.3, occ: 0, emis: 0, outline: null, shade: 'flat', mat: materialId({ unlit: true }) });
 const S_WORM = makeStyle({ z: Z.PROP - 0.055, occ: 0, emis: 0, outline: null, shade: 'flat' });
 
 /** how many come in one visit: the chance of 1, 2, 3 … birds, in per cent */
@@ -164,11 +166,11 @@ export function createHazards(X) {
       }
     },
     draw(r) {
-      if (rain.on) { r.fx.style({ z: 0.9, lit: false }); for (const [x, y, v] of rain.drops) { const Y = WIN.y - WIN.r + (y + Math.floor(G.t * v * 1.6)) % 206, X0 = Math.round(WIN.x - 104 + ((x + Y * 0.12) % 208)); if (Math.hypot(X0 - WIN.x, Y - WIN.y) < WIN.r - 4 && Y < TABLE - 6) r.fx.rect(X0, Y, 1, 9, 0xeaf0dc, 0.9); } }
-      if (gust.lines.length) { r.fx.style({ z: 0.3, lit: false }); for (const [x0, y0, , l0, small] of gust.lines) {
+      if (rain.on) { r.batch.style(S_AIR); r.batch.style({ z: 0.9 }); for (const [x, y, v] of rain.drops) { const Y = WIN.y - WIN.r + (y + Math.floor(G.t * v * 1.6)) % 206, X0 = Math.round(WIN.x - 104 + ((x + Y * 0.12) % 208)); if (Math.hypot(X0 - WIN.x, Y - WIN.y) < WIN.r - 4 && Y < TABLE - 6) r.batch.rect(X0, Y, 1, 9, 0xeaf0dc); } }
+      if (gust.lines.length) { r.batch.style(S_AIR); for (const [x0, y0, , l0, small] of gust.lines) {
           // a breath of wind: a stroke with a curled head, over a darker one so that it reads on a pale sky
           const x = Math.round(x0), y = Math.round(y0), l = Math.round(l0), d = gust.dir, seg = small ? [[0, 0, l], [l, -1, 1], [l + 1, -2, 1], [l + 1, -3, 1], [l - 1, -4, 2], [l - 2, -3, 1]] : [[0, 0, l]];
-          for (const [c, dy, a] of [[0x4a6c78, 1, 0.55], [0xffffff, 0, 1]]) for (const [u, v, n] of seg) r.fx.rect(d > 0 ? x + u : x - u - n + 1, y + v + dy, n, 1, c, a);
+          for (const [c, dy] of [[0x7a9ea8, 1], [0xfffbe0, 0]]) for (const [u, v, n] of seg) r.batch.rect(d > 0 ? x + u : x - u - n + 1, y + v + dy, n, 1, c);
         } }
       if (gust.leaves.length) { r.batch.style(S_WORM); r.batch.style({ mat: materialId({ ramp: LIT.PINE }) }); for (const [x, y, , a] of gust.leaves) { const flat = Math.sin(a) > 0; r.batch.rect(Math.round(x), Math.round(y), flat ? 5 : 2, flat ? 2 : 4, C.PINE[a % 2 > 1 ? 5 : 3]); } }
       for (const w of worms) {

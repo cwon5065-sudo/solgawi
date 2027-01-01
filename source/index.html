@@ -13,11 +13,13 @@
     display: block; width: 100vw; height: 100vh; outline: none;
     image-rendering: pixelated; image-rendering: crisp-edges;
   }
+  #wait { position: fixed; inset: 0; margin: auto; height: 1.5em; text-align: center; color: #f3ead2; font: 18px/1.5 system-ui, sans-serif; pointer-events: none; }
   #err { position: fixed; left: 8px; bottom: 8px; color: #e66; font: 12px/1.4 monospace; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="솔가위: 소나무 분재 다듬기 게임"></canvas>
+<p id="wait">소나무에 물을 주는 중…</p>
 <pre id="err"></pre>
 <script>
   // WebGL2 missing or a startup error: say so on the page instead of a black screen.
