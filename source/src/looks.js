@@ -40,12 +40,17 @@ export const env = mergeEnv({
   sun: { color: [1, 0.9, 0.75], intensity: 0.95 }, gi: { sky: [0, 0, 0], intensity: 0.5 }, fog: { density: 0 },
   bloom: { threshold: 1, intensity: 0.35, halo: 0 }, grade: { dither: 0 }, lights: { dither: 0 },
 }, keyLight({ azimuth: 118, elevation: 48, caster: 30 }));
+env.sun.cast.spread = 0;
 /** writes the light of an hour into env */
 export function lightAt(h) {
   let i = 0;
   while (i < HOURS.length - 2 && h > HOURS[i + 1][0]) i++;
   const a = HOURS[i], b = HOURS[i + 1], t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0])));
-  const az = mix(a[3], b[3], t) * Math.PI / 180;
+  // the sun goes in a dozen steps and its shadows have clean edges: turned a hair every frame, they crawl as a black shimmer
+  const hs = Math.round(h * 12) / 12;
+  let j = 0;
+  while (j < HOURS.length - 2 && hs > HOURS[j + 1][0]) j++;
+  const p = HOURS[j], q = HOURS[j + 1], az = mix(p[3], q[3], Math.max(0, Math.min(1, (hs - p[0]) / (q[0] - p[0])))) * Math.PI / 180;
   for (let k = 0; k < 3; k++) { env.sun.color[k] = mix(a[1][k], b[1][k], t); env.ambient.near[k] = env.ambient.far[k] = mix(a[5][k], b[5][k], t); }
   env.sun.intensity = mix(a[2], b[2], t);
   const up = Math.sin(az), side = -Math.cos(az);

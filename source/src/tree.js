@@ -180,17 +180,17 @@ function paintPad(pb, T, b, core) {
   if (!list.length) return;
   const fan = (t) => FANS[t.grow >= 1 ? 2 : t.grow > 0.45 ? 1 : 0][t.v], ramp = core ? C.PINE : C.LIME, lit = core ? LIT.PINE : LIT.LIME, last = ramp.length - 1, on = [];
   for (const t of list) { const X = Math.round(t.wx) + sx, Y = Math.round(t.wy); for (const [x, y] of fan(t)) { const k = (Y + y) * W + X + x; if (!MASK[k]) { MASK[k] = 1; on.push(k); } } }
-  pb.brush({ mat: { ramp: lit, contrast: 0.6 }, nx: 0, ny: 0 });
+  pb.brush({ mat: { ramp: lit, contrast: 0.6, cast: false }, nx: 0, ny: 0 });
   for (const k of on) for (const d of [1, -1, W, -W]) if (!MASK[k + d]) pb.put((k + d) % W, (k + d) / W | 0, ramp[0]);
   for (const k of on) MASK[k] = 0;
-  pb.brush({ mat: { ramp: lit, contrast: 1.4 } });
+  pb.brush({ mat: { ramp: lit, contrast: 1.4, cast: false } });
   for (const t of list) {
     const body = (core ? 3 + (b.i % 2) : 2) + t.tone, X = Math.round(t.wx) + sx, Y = Math.round(t.wy), dx = Math.max(-1, Math.min(1, t.x / (b.rx + 6))), dy = Math.max(-1, Math.min(1, (t.y + b.ry * 0.25) / b.ry));
     for (const [x, y, k, nx, ny] of fan(t)) { pb.brush({ nx: Math.max(-1, Math.min(1, nx * 0.5 + dx * 0.6)), ny: Math.max(-1, Math.min(1, ny * 0.4 + dy * 0.7)) }); pb.put(X + x, Y + y, ramp[Math.max(core ? 1 : 2, Math.min(last, body + k - (dy > 0.5 ? 1 : 0)))]); }
   }
 }
 function paintTree(pb, T, wood, hot) {
-  const bark = { mat: { ramp: LIT.BARK, contrast: 1.5 }, emis: 0, occ: OCC_CAST, ztest: false, ao: 0 };
+  const bark = { mat: { ramp: LIT.BARK, contrast: 1.5, cast: false }, emis: 0, occ: OCC_CAST, ztest: false, ao: 0 };
   const pad = { z: zPad, occ: OCC_CAST, emis: 0, ztest: false, ao: 0 };
   for (const back of [true, false]) {
     if (!back) { pb.brush({ ...bark, z: zWood }); for (const [x, y, t, nx, ny] of wood) { pb.brush({ nx, ny }); pb.put(x, y, C.BARK[t]); } }

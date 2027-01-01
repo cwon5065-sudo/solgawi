@@ -16,7 +16,9 @@ export const BIRD_COLORS = INKY;
 /** in the last seconds nobody new comes: there would be no time to answer */
 const LAST = 8;
 /** what hangs in the air: its own tone, whatever the light */
-export const S_AIR = makeStyle({ z: 0.3, occ: 0, emis: 0, outline: null, shade: 'flat', mat: materialId({ unlit: true }) });
+export const S_AIR = makeStyle({ z: 0.3, occ: 0, emis: 0, outline: null, shade: 'flat', mat: materialId({ unlit: true, cast: false }) });
+// nothing small or quick throws a shadow: it would run over the wall and the tree as a black flicker
+const M_WORM = materialId({ ramp: LIT.CLAY, cast: false }), M_LEAF = materialId({ ramp: LIT.PINE, cast: false }), M_BIRD = materialId({ cast: false });
 const S_WORM = makeStyle({ z: Z.PROP - 0.055, occ: 0, emis: 0, outline: null, shade: 'flat' });
 
 /** how many come in one visit: the chance of 1, 2, 3 … birds, in per cent */
@@ -28,7 +30,7 @@ export const NAMES = { magpie: '까치', sparrow: '참새', gust: '돌풍', worm
 
 /** @param {any} X { G, say, note, rnd(), burst(type, x, y, n, angle), fall(tuft), loop(id) } */
 export function createHazards(X) {
-  const body = (row, size, z, name) => createBody({ built: winged(), row, size, z, name, tone: 'form' });
+  const body = (row, size, z, name) => createBody({ built: winged(), row, size, z, name, tone: 'form', mat: M_BIRD });
   const pies = [0, 1, 2].map((i) => ({ kind: 'magpie', B: body(MAGPIE, 92, 0.31, `pie${i}`), M: null, on: false }));
   const tits = [0, 1, 2, 3].map((i) => ({ kind: 'sparrow', B: body(SPARROW, 66, Z.PROP - 0.06, `tit${i}`), M: null, on: false }));
   const worms = [];
@@ -113,7 +115,13 @@ export function createHazards(X) {
     /** the blades reach a caterpillar @returns {boolean} */
     snip(x, y) { const i = worms.findIndex((w) => Math.hypot(w.x - x, w.y - y) < 9); if (i < 0) return false; const w = worms[i]; worms.splice(i, 1); X.burst('puff', w.x, w.y, 6); X.say('pop', 0.8, 0.8); X.note('송충이를 잡았어요', 1.5); return true; },
     /** how far the wind leans pad i now, whole px: a tremble before the gust, a hard lean in it; null = calm */
-    lean(i) { if (gust.blow > 0) return gust.dir * (Math.floor(t * 8 + i) % 3 ? 3 : 2); if (gust.warn <= 0) return null; const u = HERALD - gust.warn, k = u / HERALD; return gust.dir * (Math.floor(3 * u + 1.2 * u * u + i * 0.7) % 2 ? (k > 0.55 ? 2 : 1) : 0); },
+    lean(i) {
+      if (gust.blow > 0) return gust.dir * (gust.blow < 0.25 ? 1 : gust.blow < 0.5 ? 2 : 3);
+      if (gust.warn <= 0) return null;
+      // a slow rocking that grows: 0 1 0 1 … then 1 2 1 2
+      const u = HERALD - gust.warn + i * 0.11;
+      return gust.dir * (Math.sin(u * 5.2) > 0 ? 1 : 0) + gust.dir * (u > 1.15 ? 1 : 0);
+    },
     rush: () => (rain.on ? 3.2 : 1),
     update(dt, playing) {
       if (playing) {
@@ -172,10 +180,10 @@ export function createHazards(X) {
           const x = Math.round(x0), y = Math.round(y0), l = Math.round(l0), d = gust.dir, seg = small ? [[0, 0, l], [l, -1, 1], [l + 1, -2, 1], [l + 1, -3, 1], [l - 1, -4, 2], [l - 2, -3, 1]] : [[0, 0, l]];
           for (const [c, dy] of [[0x7a9ea8, 1], [0xfffbe0, 0]]) for (const [u, v, n] of seg) r.batch.rect(d > 0 ? x + u : x - u - n + 1, y + v + dy, n, 1, c);
         } }
-      if (gust.leaves.length) { r.batch.style(S_WORM); r.batch.style({ mat: materialId({ ramp: LIT.PINE }) }); for (const [x, y, , a] of gust.leaves) { const flat = Math.sin(a) > 0; r.batch.rect(Math.round(x), Math.round(y), flat ? 5 : 2, flat ? 2 : 4, C.PINE[a % 2 > 1 ? 5 : 3]); } }
+      if (gust.leaves.length) { r.batch.style(S_WORM); r.batch.style({ mat: M_LEAF }); for (const [x, y, , a] of gust.leaves) { const flat = Math.sin(a) > 0; r.batch.rect(Math.round(x), Math.round(y), flat ? 5 : 2, flat ? 2 : 4, C.PINE[a % 2 > 1 ? 5 : 3]); } }
       for (const w of worms) {
         r.batch.style(S_WORM); const k = Math.floor(w.age * 4) & 3;
-        for (let i = 0; i < 5; i++) { const x = Math.round(w.x - w.d * i * 2), up = (i === 2 && k > 1) ? 2 : ((i === 1 || i === 3) && k > 1) ? 1 : 0, y = Math.round(w.y) - up; r.batch.style({ mat: materialId({ ramp: LIT.CLAY }) }); r.batch.rect(x, y - 2, 2, 3, i === 0 ? C.CLAY[1] : C.CLAY[i & 1 ? 3 : 5]); }
+        for (let i = 0; i < 5; i++) { const x = Math.round(w.x - w.d * i * 2), up = (i === 2 && k > 1) ? 2 : ((i === 1 || i === 3) && k > 1) ? 1 : 0, y = Math.round(w.y) - up; r.batch.style({ mat: M_WORM }); r.batch.rect(x, y - 2, 2, 3, i === 0 ? C.CLAY[1] : C.CLAY[i & 1 ? 3 : 5]); }
       }
       for (const p of tits) if (p.on) p.M.draw(r);
       for (const p of pies) if (p.on) p.M.draw(r);

@@ -18,7 +18,8 @@ const REFILL = 12;                                                              
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE) || '{}') || {}; } catch { return {}; } };
 const keep = (s) => { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch { /* a private window: this visit only */ } };
 const S_BIT = makeStyle({ z: Z.PROP - 0.06, occ: 0, emis: 0, outline: null, shade: 'flat' });
-const MAT = { pine: materialId({ ramp: LIT.PINE }), lime: materialId({ ramp: LIT.LIME }) };
+const PS_STYLES = { solid: makeStyle({ z: Z.PROP - 0.1, occ: 0, emis: 0, outline: null, shade: 'flat', mat: materialId({ unlit: true, cast: false }) }) };
+const MAT = { pine: materialId({ ramp: LIT.PINE, cast: false }), lime: materialId({ ramp: LIT.LIME, cast: false }) };
 
 /** keys, by the event so that nothing is lost between two ticks @type {string[]} */
 const KEYS = [];
@@ -216,7 +217,11 @@ const scene = (app) => {
       if ((swayT -= dt) <= 0) {
         const windy = haz.lean(0) !== null;
         swayT = windy ? 0.07 : 0.25;
-        for (const b of G.tree.boughs) { const s = haz.lean(b.i) ?? (wind.at(b.x, b.y) + Math.sin(G.t * 1.3 + b.i * 0.9) * 0.3 > 0.62 ? 1 : 0); if (s !== b.sway) { b.sway = s; G.tree.dirty = true; } }
+        for (const b of G.tree.boughs) {
+          // a pad goes one px at a time and rests before it goes back, or its dark outline shimmers
+          const to = haz.lean(b.i) ?? (wind.at(b.x, b.y) + Math.sin(G.t * 1.3 + b.i * 0.9) * 0.3 > (b.sway ? 0.35 : 0.7) ? 1 : 0);
+          if (to !== b.sway && (windy || G.t - (b.swayAt ?? -9) > 0.9)) { b.sway += Math.sign(to - b.sway); b.swayAt = G.t; G.tree.dirty = true; }
+        }
       }
       haz.update(dt, G.mode === 'play');
       if (G.tree.dirty) repaint();
@@ -238,7 +243,7 @@ const scene = (app) => {
       // pollen in the window
       r.batch.style(S_AIR); for (let i = 0; i < 9; i++) { const k = (G.t * 0.05 + i * 0.37) % 1, x = WIN.x - 80 + ((i * 53 + G.t * 5) % 160), y = 205 - k * 150 + Math.sin(G.t + i * 2) * 4; if (Math.floor(G.t * 1.5 + i * 1.7) % 3) r.batch.rect(Math.round(x), Math.round(y), 1, 1, 0xfffbe0); }
       haz.draw(r);
-      life.draw(r.batch, 0, r.camera); life.draw(r.batch, 1); ps.drawInto(r.batch, r.fx); life.drawFx(r.fx); life.lights(r);
+      life.draw(r.batch, 0, r.camera); life.draw(r.batch, 1); ps.drawInto(r.batch, r.fx, PS_STYLES); life.drawFx(r.fx); life.lights(r);
       { const f = 1 + 0.03 * Math.round(Math.sin(G.t * 3.1) * 1.4); r.addLight({ x: LAMP.x, y: LAMP.y + 6, radius: 230, color: hexToLinear(0xffb878), intensity: (0.07 + 0.05 * Math.max(0, Math.min(1, (G.hour - 0.8) * 4))) * Math.max(0.002, lanternStep) * f, kind: 'point' }); }
     },
     drawUi(ui) { drawHud(ui, G); if (!G.mouse.touch || G.mouse.down || app.input.pointer.down) drawTool(ui, G); },
